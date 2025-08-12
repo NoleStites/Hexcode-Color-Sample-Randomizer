@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link href="./styles.css" rel="stylesheet" />
+    </head>
+    <body>
+        <div id="content">
+            <header id="page_header">Random Hexcode Generator</header>
+            <div id="color_display_box"></div>
+            <div id="controls_box">
+                <img src="./assets/minus.svg" id="remove_color_btn" class="plus_minus_btn control_btn"></img>
+                <div id="randomize_btn" class="control_btn">Randomize</div>
+                <img src="./assets/plus.svg" id="add_color_btn" class="plus_minus_btn control_btn"></img>
+            </div>
+        </div>
+
+
+
+        <script>
+            // Decrement the number of colors
+            function removeColorSlot() {
+                if (num_colors === 0) {return;}
+                num_colors -= 1;
+                placeColorPlaceholders(num_colors);
+            }
+
+            // Increment the number of colors
+            function addColorSlot() {
+                num_colors += 1;
+                placeColorPlaceholders(num_colors);
+            }
+
+            // Returns a random integer between two given values (inclusive)
+            function randIntBetween(a, b) {
+                return (Math.floor(Math.random() * b) + a);
+            }
+
+            // Creates and returns a random hex code
+            function getRandomHexCode() {
+                const hex_chars = ['0','1','2','3','4','5','6','7','8','9','A','B','C','D','E','F'];
+                let hex_code = "#";
+                for (let i = 0; i < 6; i++) { // For each digit of a hex code
+                    hex_code += hex_chars[randIntBetween(0, hex_chars.length-1)];
+                }
+                return hex_code;
+            }
+
+            // Given a color box, will apply a new color to it
+            function applyColor(color_box, color) {
+                color_box.children[0].style.backgroundColor = color;
+                color_box.children[1].innerHTML = color;
+            } 
+
+            function randomizeColors() {
+                let color_box_children = document.getElementById("color_display_box").children;
+                for (let i = 0; i < num_colors; i++) {
+                    let box = color_box_children[i];
+                    let new_color = getRandomHexCode();
+                    applyColor(box, new_color);
+                }
+            }
+
+            // Creates a placeholder color box to display the given color and it's name
+            function createColorBox(color) {
+                let color_box = document.createElement("div");
+                color_box.classList.add("color_box");
+                
+                let color_div = document.createElement("div");
+                color_div.classList.add("color");
+                color_div.style.backgroundColor = color;
+
+                let color_hex = document.createElement("h2");
+                color_hex.classList.add("color_hex");
+                color_hex.innerHTML = color;
+
+                color_box.appendChild(color_div);
+                color_box.appendChild(color_hex);
+
+                return color_box;
+            }
+
+            // For every wanted color slot, create a placeholder to be populated
+            function placeColorPlaceholders(num_placeholders) {
+                let color_display_box = document.getElementById("color_display_box");
+
+                // Remove already-existing colors
+                let children = color_display_box.children;
+                for (let i = children.length-1; i >= 0; i--) {
+                    color_display_box.removeChild(children[i]);
+                }
+
+                // Create and add new placeholders/colors
+                for (let i = 0; i < num_placeholders; i++) {
+                    let color_box = createColorBox("#FFFFFF");
+                    color_display_box.appendChild(color_box);
+                }
+            }
+
+            // Make control buttons clickable
+            document.getElementById("randomize_btn").addEventListener("click", randomizeColors);
+            document.getElementById("add_color_btn").addEventListener("click", addColorSlot);
+            document.getElementById("remove_color_btn").addEventListener("click", removeColorSlot);
+
+            // Begin default loading procedures
+            var num_colors = 3;
+            placeColorPlaceholders(num_colors);
+        </script>
+    </body>
+</html>
